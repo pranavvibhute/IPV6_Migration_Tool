@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  gateway:
+    image: ubuntu:latest
+    container_name: gateway
+    hostname: gateway
+    tty: true
+    cap_add: [NET_ADMIN, SYS_MODULE]
+    sysctls:
+      - net.ipv4.ip_forward=1
+      - net.ipv6.conf.all.forwarding=1
+    ports:
+      - "2222:22"  # Maps Windows port 2222 to Container port 22
+    networks:
+      net_ipv4:
+        ipv4_address: 192.168.50.1
+      net_ipv6:
+        ipv6_address: fd00:db8:a::1
+
+  ipv4_host:
+    image: ubuntu:latest
+    container_name: ipv4_host
+    hostname: ipv4_host
+    tty: true
+    cap_add: [NET_ADMIN]
+    networks:
+      net_ipv4:
+        ipv4_address: 192.168.50.128
+
+  ipv6_client:
+    image: ubuntu:latest
+    container_name: ipv6_client
+    hostname: ipv6_client
+    tty: true
+    cap_add: [NET_ADMIN]
+    networks:
+      net_ipv6:
+        ipv6_address: fd00:db8:a::2
+
+networks:
+  net_ipv4:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 192.168.50.0/24
+          gateway: 192.168.50.254
+  net_ipv6:
+    driver: bridge
+    enable_ipv6: true
+    ipam:
+      config:
+        - subnet: fd00:db8:a::/64
+          gateway: fd00:db8:a::ffff
